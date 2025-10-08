@@ -3,3 +3,16 @@
   vertical-align: top;
   border: 1px solid salmon;
 }
+
+.big-button {
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+
+.big-button .icon {
+  width: 200px;
+  height: auto;
+  display: block;
+}
