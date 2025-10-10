@@ -1,20 +1,59 @@
 import "./style.css";
 
 document.body.innerHTML = `
-  <button id="big-button" class="big-button">
+  <div class="hud">
+    <p id="click-count">Clicks: 0</p>
+    <p id="cps">Per second: 0</p>
+  </div>
+
+  <button id="big-button" class="big-button" aria-label="Click the ballot">
     <img src="/src/mail-in_ballot.png" class="icon" alt="Mail-in ballot" />
   </button>
-  <p id="click-count">Clicks: 0</p>
+
+
 `;
 
-// Counting logic
-let count = 0;
-const button = document.getElementById("big-button");
-const counter = document.getElementById("click-count")!;
+// --- Game state ---
+let count = 0; // your currency
+let volunteersOwned = 0; // number of volunteers owned
+let volunteerCost = 15; // price for next volunteer
+const VOLUNTEER_RATE = 2; // +2 clicks/sec per volunteer
 
-button?.addEventListener("click", () => {
-  count++;
-  counter.textContent = `Clicks: ${count}`;
-  console.log("YOU CLICKED THE BUTTON :P", count);
+const bigButton = document.getElementById("big-button")!;
+const clickCount = document.getElementById("click-count")!;
+const cpsEl = document.getElementById("cps")!;
+
+const volunteerCostEl = document.getElementById("ballot-volunteer-cost")!;
+const volunteerOwnedEl = document.getElementById("ballot-volunteer-owned")!;
+
+// --- UI updater ---
+function updateUI() {
+  const cps = volunteersOwned * VOLUNTEER_RATE;
+
+  clickCount.textContent = `Clicks: ${count}`;
+  cpsEl.textContent = `Per second: ${cps}`;
+  volunteerCostEl.textContent = String(volunteerCost);
+  volunteerOwnedEl.textContent = String(volunteersOwned);
+
+  buyVolunteer.disabled = count < volunteerCost;
+}
+
+// --- Manual click ---
+bigButton.addEventListener("click", () => {
+  count += 1;
+  updateUI();
 });
-//pee pee poo poo
+
+setInterval(() => {
+  count += 1;
+
+  const cps = volunteersOwned * VOLUNTEER_RATE;
+  if (cps > 0) {
+    count += cps;
+  }
+
+  updateUI();
+}, 1000);
+
+// Initial paint
+updateUI();
