@@ -9,45 +9,91 @@ document.body.innerHTML = `
   <button id="big-button" class="big-button" aria-label="Click the ballot">
     <img src="/src/mail-in_ballot.png" class="icon" alt="Mail-in ballot" />
   </button>
+
+  <section class="shop" aria-label="Shop">
+    <h2 class="shop-title">Shop</h2>
+
+    <div class="shop-item">
+      <div class="shop-meta">
+        <div class="shop-name">Auto-Clicker (Ballot Volunteer)</div>
+        <div class="shop-desc">+1 clicks per second</div>
+      </div>
+
+      <button id="buy-Volunteer" class="buy" disabled>
+        Buy for <span id="ballot-volunteer-cost">15</span>
+      </button>
+
+      <div class="owned">
+        Owned: <span id="ballot-volunteer-owned">0</span>
+      </div>
+    </div>
+  </section>
 `;
 
 // --- Game state ---
 let count = 0;
-const volunteersOwned = 0;
-const VOLUNTEER_RATE = 2;
+let volunteersOwned = 0;
+const volunteerCost = 15;
+const VOLUNTEER_RATE = 1;
+let autoStarted = false;
 
-const bigButton = document.getElementById("big-button") as
-  | HTMLButtonElement
-  | null;
-const clickCount = document.getElementById("click-count") as
-  | HTMLParagraphElement
-  | null;
-const cpsEl = document.getElementById("cps") as HTMLParagraphElement | null;
+// --- DOM refs ---
+const bigButton = document.getElementById("big-button")!;
+const clickCount = document.getElementById("click-count")!;
+const cpsEl = document.getElementById("cps")!;
+const buyVolunteer = document.getElementById(
+  "buy-Volunteer",
+) as HTMLButtonElement;
+const volunteerCostEl = document.getElementById("ballot-volunteer-cost")!;
+const volunteerOwnedEl = document.getElementById("ballot-volunteer-owned")!;
 
 // --- UI updater ---
 function updateUI() {
   const cps = volunteersOwned * VOLUNTEER_RATE;
 
-  if (clickCount) clickCount.textContent = `Clicks: ${count}`;
-  if (cpsEl) cpsEl.textContent = `Per second: ${cps}`;
+  clickCount.textContent = `Clicks: ${count.toFixed(2)}`;
+  cpsEl.textContent = `Per second: ${cps}`;
+  volunteerCostEl.textContent = String(volunteerCost);
+  volunteerOwnedEl.textContent = String(volunteersOwned);
+
+  buyVolunteer.disabled = count < volunteerCost;
 }
 
 // --- Manual click ---
-if (bigButton) {
-  bigButton.addEventListener("click", () => {
-    count += 1;
-    updateUI();
-  });
-}
-
-// --- Automatic clicking (Step 3) ---
-setInterval(() => {
+bigButton.addEventListener("click", () => {
   count += 1;
+  updateUI();
+});
 
-  const cps = volunteersOwned * VOLUNTEER_RATE;
-  count += cps;
+// --- Buy one volunteer ---
+buyVolunteer.addEventListener("click", () => {
+  if (count >= volunteerCost) {
+    count -= volunteerCost;
+    volunteersOwned += 1;
+
+    if (!autoStarted) {
+      autoStarted = true;
+    }
+    updateUI();
+  }
+});
+
+let lastTime = performance.now();
+
+function tick(now: number) {
+  const dtSec = (now - lastTime) / 1000;
+  lastTime = now;
+
+  if (autoStarted || volunteersOwned > 0) {
+    const volunteerRate = volunteersOwned * VOLUNTEER_RATE;
+    const totalRate = VOLUNTEER_RATE + volunteerRate;
+
+    count += totalRate * dtSec;
+  }
 
   updateUI();
-}, 1000);
+  requestAnimationFrame(tick);
+}
 
 updateUI();
+requestAnimationFrame(tick);
