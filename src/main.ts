@@ -17,3 +17,4 @@ button?.addEventListener("click", () => {
   counter.textContent = `Clicks: ${count}`;
   console.log("YOU CLICKED THE BUTTON :P", count);
 });
+//pee pee poo poo
