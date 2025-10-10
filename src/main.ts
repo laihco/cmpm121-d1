@@ -9,51 +9,45 @@ document.body.innerHTML = `
   <button id="big-button" class="big-button" aria-label="Click the ballot">
     <img src="/src/mail-in_ballot.png" class="icon" alt="Mail-in ballot" />
   </button>
-
-
 `;
 
 // --- Game state ---
-let count = 0; // your currency
-let volunteersOwned = 0; // number of volunteers owned
-let volunteerCost = 15; // price for next volunteer
-const VOLUNTEER_RATE = 2; // +2 clicks/sec per volunteer
+let count = 0;
+const volunteersOwned = 0;
+const VOLUNTEER_RATE = 2;
 
-const bigButton = document.getElementById("big-button")!;
-const clickCount = document.getElementById("click-count")!;
-const cpsEl = document.getElementById("cps")!;
-
-const volunteerCostEl = document.getElementById("ballot-volunteer-cost")!;
-const volunteerOwnedEl = document.getElementById("ballot-volunteer-owned")!;
+const bigButton = document.getElementById("big-button") as
+  | HTMLButtonElement
+  | null;
+const clickCount = document.getElementById("click-count") as
+  | HTMLParagraphElement
+  | null;
+const cpsEl = document.getElementById("cps") as HTMLParagraphElement | null;
 
 // --- UI updater ---
 function updateUI() {
   const cps = volunteersOwned * VOLUNTEER_RATE;
 
-  clickCount.textContent = `Clicks: ${count}`;
-  cpsEl.textContent = `Per second: ${cps}`;
-  volunteerCostEl.textContent = String(volunteerCost);
-  volunteerOwnedEl.textContent = String(volunteersOwned);
-
-  buyVolunteer.disabled = count < volunteerCost;
+  if (clickCount) clickCount.textContent = `Clicks: ${count}`;
+  if (cpsEl) cpsEl.textContent = `Per second: ${cps}`;
 }
 
 // --- Manual click ---
-bigButton.addEventListener("click", () => {
-  count += 1;
-  updateUI();
-});
+if (bigButton) {
+  bigButton.addEventListener("click", () => {
+    count += 1;
+    updateUI();
+  });
+}
 
+// --- Automatic clicking (Step 3) ---
 setInterval(() => {
   count += 1;
 
   const cps = volunteersOwned * VOLUNTEER_RATE;
-  if (cps > 0) {
-    count += cps;
-  }
+  count += cps;
 
   updateUI();
 }, 1000);
 
-// Initial paint
 updateUI();
